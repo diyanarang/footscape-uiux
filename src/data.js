@@ -1,0 +1,7 @@
+export const communities = [
+  {id:'c1',name:'Bangalore Sunday League',area:'Bengaluru',kind:'Weekly games',members:284,emoji:'⚽',color:'#d8ed75',desc:'Your Sunday ritual. A friendly, well-organised league for players who love the game and the people in it.',activity:'Next match · Sunday, 5:00 PM',rules:['Respect every player and the referee.','Arrive 15 minutes before kick-off.','Bring a light and dark jersey.']},
+  {id:'c2',name:'East Side Ballers',area:'Bengaluru',kind:'Casual play',members:156,emoji:'✳',color:'#f0c4a6',desc:'No pressure, just good football. We play small-sided games around Indiranagar and Domlur.',activity:'Next match · Saturday, 7:00 PM',rules:['All skill levels welcome.','Split the pitch cost fairly.','Good energy only.']},
+  {id:'c3',name:'Mumbai Football Social',area:'Mumbai',kind:'Social club',members:412,emoji:'◉',color:'#c9d8f4',desc:'Building a more connected football scene across Mumbai, one match at a time.',activity:'Next match · Sunday, 4:30 PM',rules:['Be kind, play hard.','Cancel early if plans change.','Everyone gets minutes.']},
+  {id:'c4',name:'Women Who Play',area:'Bengaluru',kind:'Inclusive football',members:98,emoji:'✦',color:'#e6bee7',desc:'A welcoming space for women and non-binary players to learn, play and grow together.',activity:'Next match · Saturday, 9:00 AM',rules:['Make space for every voice.','New players are always welcome.','Keep the group safe and supportive.']}
+];
+export const photo = (id,w=900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
