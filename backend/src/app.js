@@ -4,6 +4,7 @@ import authRouter from './routes/auth.js';
 import communitiesRouter from './routes/communities.js';
 import matchesRouter from './routes/matches.js';
 import activityRouter from './routes/activity.js';
+import platformAdminRouter from './routes/platformAdmin.js';
 import { errorHandler } from './middleware.js';
 
 const app=express();
@@ -14,6 +15,7 @@ app.use('/api/auth',authRouter);
 app.use('/api/communities',communitiesRouter);
 app.use('/api/matches',matchesRouter);
 app.use('/api/activity',activityRouter);
+app.use('/api/platform-admin',platformAdminRouter);
 app.use((req,res)=>res.status(404).json({error:'API route not found.'}));
 app.use(errorHandler);
 export default app;

@@ -232,6 +232,34 @@ test('auth, communities, membership, and community scoped permissions',async()=>
   await request(app).delete(`/api/communities/${community.id}`).set('Authorization',`Bearer ${memberToken}`).expect(404);
   await request(app).delete(`/api/communities/${community.id}`).set('Authorization',`Bearer ${ownerToken}`).expect(200);
 
+  await request(app).get('/api/platform-admin/overview').expect(401);
+  await request(app).get('/api/platform-admin/overview').set('Authorization',`Bearer ${ownerToken}`).expect(403);
+  assert.equal(thirdReg.body.user.isPlatformAdmin,false,'new accounts are not platform admins by default');
+  db.prepare('UPDATE users SET is_platform_admin=1 WHERE id=?').run(third.id);
+  const adminOverview=await request(app).get('/api/platform-admin/overview').set('Authorization',`Bearer ${thirdToken}`).expect(200);
+  assert.equal(typeof adminOverview.body.stats.users,'number');
+  const adminCommunity=(await request(app).post('/api/communities').set('Authorization',`Bearer ${ownerToken}`).send({name:'Platform Review Crew',slug:'platform-review-crew',visibility:'public',rules:['Respect one another.']} ).expect(201)).body.community;
+  await request(app).get('/api/platform-admin/communities?q=Platform%20Review').set('Authorization',`Bearer ${thirdToken}`).expect(200).expect(r=>assert.ok(r.body.communities.some(c=>c.id===adminCommunity.id)));
+  await request(app).get(`/api/platform-admin/communities/${adminCommunity.id}`).set('Authorization',`Bearer ${thirdToken}`).expect(200).expect(r=>assert.equal(r.body.community.ownerEmail,owner.email));
+  await request(app).get('/api/platform-admin/users?q=Nisha').set('Authorization',`Bearer ${thirdToken}`).expect(200).expect(r=>{assert.ok(r.body.users.some(u=>u.id===member.id));assert.equal(Object.hasOwn(r.body.users[0]||{},'password_hash'),false)});
+  await request(app).get('/api/platform-admin/matches').set('Authorization',`Bearer ${thirdToken}`).expect(200);
+  await request(app).delete(`/api/platform-admin/communities/${adminCommunity.id}`).set('Authorization',`Bearer ${ownerToken}`).expect(403);
+  await request(app).delete(`/api/platform-admin/communities/${adminCommunity.id}`).set('Authorization',`Bearer ${thirdToken}`).expect(200);
+  await request(app).get(`/api/platform-admin/communities/${adminCommunity.id}`).set('Authorization',`Bearer ${thirdToken}`).expect(404);
+
+  const {demotePlatformAdmin}=await import('../src/platformAdminRoles.js');
+  assert.equal(demotePlatformAdmin('not-an-email').code,'invalid-email');
+  assert.equal(demotePlatformAdmin('missing@footscape.local').code,'not-found');
+  assert.equal(demotePlatformAdmin(member.email).code,'already-normal');
+  assert.equal(demotePlatformAdmin(third.email).code,'last-admin','the final Platform Admin cannot be removed');
+  db.prepare('UPDATE users SET is_platform_admin=1 WHERE id=?').run(owner.id);
+  db.prepare("INSERT INTO community_memberships(community_id,user_id,role) VALUES(?,?,'admin')").run(second.body.community.id,third.id);
+  assert.equal(demotePlatformAdmin(third.email).code,'demoted');
+  assert.equal(db.prepare('SELECT is_platform_admin FROM users WHERE id=?').get(third.id).is_platform_admin,0);
+  assert.equal(db.prepare('SELECT role FROM community_memberships WHERE community_id=? AND user_id=?').get(second.body.community.id,third.id).role,'admin','demotion does not change community admin roles');
+  assert.ok(db.prepare('SELECT 1 FROM users WHERE id=?').get(third.id),'demotion preserves the user account');
+  assert.equal(demotePlatformAdmin(owner.email).code,'last-admin','the remaining platform admin is protected');
+
   await request(app).post('/api/auth/logout').set('Authorization',`Bearer ${memberToken}`).expect(200);
   await request(app).get('/api/auth/me').set('Authorization',`Bearer ${memberToken}`).expect(401);
 });

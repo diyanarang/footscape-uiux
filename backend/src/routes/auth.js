@@ -7,10 +7,10 @@ import { db } from '../db.js';
 import { requireAuth } from '../middleware.js';
 
 const router = Router();
-const userRow = db.prepare('SELECT id,name,email,location,position,skill,created_at FROM users WHERE id=?');
+const userRow = db.prepare('SELECT id,name,email,location,position,skill,created_at,is_platform_admin FROM users WHERE id=?');
 const userSchema = z.object({ name: z.string().trim().min(2).max(80), email: z.string().trim().email().max(200), password: z.string().min(8).max(100), location: z.string().trim().max(100).optional().default(''), position: z.string().trim().max(40).optional().default('Any position'), skill: z.string().trim().max(40).optional().default('Just for fun') });
 const loginSchema = z.object({ email: z.string().trim().email(), password: z.string().min(1).max(100) });
-function safeUser(row) { return { id: row.id, name: row.name, email: row.email, location: row.location, position: row.position, skill: row.skill, createdAt: row.created_at }; }
+function safeUser(row) { return { id: row.id, name: row.name, email: row.email, location: row.location, position: row.position, skill: row.skill, createdAt: row.created_at, isPlatformAdmin:Boolean(row.is_platform_admin) }; }
 function issueToken(user) { const tokenId=randomUUID(), expiresIn=process.env.JWT_EXPIRES_IN||'7d',match=expiresIn.match(/^(\d+)([smhd])$/),scale={s:1,m:60,h:3600,d:86400};const seconds=match?Number(match[1])*scale[match[2]]:604800;db.prepare('INSERT INTO sessions(token_id,user_id,expires_at) VALUES(?,?,datetime(\'now\',?))').run(tokenId,user.id,`+${seconds} seconds`);return jwt.sign({}, process.env.JWT_SECRET, { subject: user.id, jwtid:tokenId, expiresIn }); }
 
 router.post('/register', (req,res,next) => {

@@ -7,6 +7,8 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "init-db": "node src/init-db.js",
+    "promote-admin": "node src/promote-platform-admin.js",
+    "demote-admin": "node src/demote-platform-admin.js",
     "test": "node --test"
   },
   "dependencies": {

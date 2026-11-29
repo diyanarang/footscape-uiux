@@ -2,6 +2,28 @@
 
 Footscape is a React/Vite football community app with a separate Express REST API and a SQLite database. The existing interface and routes remain in place. Accounts, communities, membership roles, and community invitation settings are stored by the backend. Match bookings and live match data remain demo-only frontend features for now.
 
+## Platform Admin
+
+Platform Admin is a separate global role stored on the existing account. Community owner/admin membership does not grant this role. The API checks the role from SQLite for every `/api/platform-admin` request; frontend state only controls whether the navigation link is shown.
+
+To promote an existing account, first create that account through the normal signup flow. Then run this from the project root:
+
+```powershell
+cd E:\footscape_uiux\backend
+npm run promote-admin -- your.email@example.com
+```
+
+The command only promotes a matching account and does not create a user or password. Sign out and back in so the frontend refreshes the account role. Open `/platform-admin` to access the portal. The portal includes platform totals, searchable communities and users, community details and confirmed deletion, plus read-only match oversight. User suspension is not included.
+
+To remove Platform Admin access from an existing account, run:
+
+```powershell
+cd E:\footscape_uiux\backend
+npm run demote-admin -- existing-account@email.com
+```
+
+Demotion changes only the platform-admin flag. It preserves the account and all community roles, and refuses to demote the last Platform Admin. Sign out and back in after changing the role.
+
 ## Run the app
 
 Use two terminals from `E:\footscape_uiux`.

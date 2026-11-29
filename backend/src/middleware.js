@@ -21,6 +21,13 @@ export function optionalAuth(req,res,next){
   next();
 }
 
+export function requirePlatformAdmin(req,res,next){
+  const row=db.prepare('SELECT is_platform_admin FROM users WHERE id=?').get(req.user?.id||'');
+  if(!row)return res.status(401).json({error:'Account no longer exists.'});
+  if(!row.is_platform_admin)return res.status(403).json({error:'Platform administrator access required.'});
+  next();
+}
+
 export function errorHandler(error, req, res, next) {
   if (res.headersSent) return next(error);
   if (error?.name === 'ZodError') return res.status(400).json({ error: 'Please check the submitted fields.', details: error.issues.map(i => ({ field: i.path.join('.'), message: i.message })) });

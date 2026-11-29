@@ -23,6 +23,7 @@ export function initializeDatabase() {
       location TEXT NOT NULL DEFAULT '',
       position TEXT NOT NULL DEFAULT 'Any position',
       skill TEXT NOT NULL DEFAULT 'Just for fun',
+      is_platform_admin INTEGER NOT NULL DEFAULT 0 CHECK(is_platform_admin IN (0,1)),
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
     CREATE TABLE IF NOT EXISTS communities (
@@ -118,6 +119,8 @@ export function initializeDatabase() {
     );
   `);
   const columns=new Set(db.prepare('PRAGMA table_info(communities)').all().map(row=>row.name));
+  const userColumns=new Set(db.prepare('PRAGMA table_info(users)').all().map(row=>row.name));
+  if(!userColumns.has('is_platform_admin'))db.exec('ALTER TABLE users ADD COLUMN is_platform_admin INTEGER NOT NULL DEFAULT 0 CHECK(is_platform_admin IN (0,1))');
   const additions={invite_active:'INTEGER NOT NULL DEFAULT 1',invite_expiry:'TEXT NOT NULL DEFAULT \'\'',invite_limit:'INTEGER',invite_uses:'INTEGER NOT NULL DEFAULT 0',allow_member_invites:'INTEGER NOT NULL DEFAULT 1'};
   for(const [name,definition] of Object.entries(additions))if(!columns.has(name))db.exec(`ALTER TABLE communities ADD COLUMN ${name} ${definition}`);
   db.prepare("DELETE FROM sessions WHERE expires_at<=datetime('now')").run();
